@@ -92,12 +92,14 @@ public sealed class FileOperationsUtil : IFileOperationsUtil
     private static ValueTask DeleteAllExceptCsproj(string directoryPath, CancellationToken cancellationToken = default)
     {
         // Only generated source is replaced; retain project files and build assets.
+        string objPrefix = Path.Combine(directoryPath, "obj") + Path.DirectorySeparatorChar;
+        string binPrefix = Path.Combine(directoryPath, "bin") + Path.DirectorySeparatorChar;
+
         foreach (string file in Directory.EnumerateFiles(directoryPath, "*.cs", SearchOption.AllDirectories))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            string relative = Path.GetRelativePath(directoryPath, file);
-            if (relative.StartsWith("obj" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
-                relative.StartsWith("bin" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (file.StartsWith(objPrefix, StringComparison.OrdinalIgnoreCase) ||
+                file.StartsWith(binPrefix, StringComparison.OrdinalIgnoreCase))
                 continue;
 
             File.Delete(file);
